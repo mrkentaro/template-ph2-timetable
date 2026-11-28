@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminEntryController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\CourseMaterialController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\TimetableController;
@@ -30,6 +31,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/entries/{id}', [TimetableEntryController::class, 'destroy']);
 
     Route::get('/courses', [CourseController::class, 'index']);
+    Route::get('/courses/{course}/material/download', [CourseMaterialController::class, 'download'])
+        ->name('courses.material.download');
     Route::get('/courses/{course}', [CourseController::class, 'show']);
 
     Route::post('/courses/{course}/favorite', [FavoriteController::class, 'store']);
@@ -50,6 +53,10 @@ Route::middleware(['auth', 'admin'])
             ->name('admin.entries.approve');
         Route::post('/entries/{entry}/reject', [AdminEntryController::class, 'reject'])
             ->name('admin.entries.reject');
+        Route::post('/courses/{course}/material', [CourseMaterialController::class, 'store'])
+            ->name('admin.courses.material.store');
+        Route::put('/courses/{course}/material', [CourseMaterialController::class, 'update'])
+            ->name('admin.courses.material.update');
     });
 
 Route::post('/courses/{course}/announcements', [

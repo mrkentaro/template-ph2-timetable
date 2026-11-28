@@ -14,6 +14,7 @@
         button { background: #2563eb; border: 0; border-radius: 5px; color: white; cursor: pointer; padding: 10px 18px; }
         .delete-button { background: #dc2626; }
         .error { color: #dc2626; }
+        .success { background: #dcfce7; border-radius: 6px; color: #166534; padding: 12px; }
         .item { border-bottom: 1px solid #e5e7eb; padding: 15px 0; }
     </style>
 </head>
@@ -24,11 +25,53 @@
         <a href="{{ url('/courses') }}">授業一覧</a>
     </nav>
 
+    @if (session('success'))
+        <p class="success">{{ session('success') }}</p>
+    @endif
+
     <section class="card">
         <h1>{{ $course->name }}</h1>
         <p>科目コード：{{ $course->code }}</p>
         <p>担当教員：{{ $course->teacher ?? '未定' }}</p>
         <p>{{ $course->day_name }} {{ $course->period }}限／{{ $course->room ?? '未定' }}</p>
+    </section>
+
+    <section class="card">
+        <h2>授業資料</h2>
+
+        @if ($course->material)
+            @can('download', $course->material)
+                <p>現在の資料：{{ $course->material->original_name }}</p>
+                <a href="{{ route('courses.material.download', $course) }}">資料をダウンロード</a>
+            @else
+                <p>資料のダウンロードは、履修承認後に利用できます。</p>
+            @endcan
+        @else
+            <p>資料はまだ登録されていません。</p>
+        @endif
+
+        @can('decide-enrollments')
+            <form method="POST"
+                  action="{{ $course->material
+                      ? route('admin.courses.material.update', $course)
+                      : route('admin.courses.material.store', $course) }}"
+                  enctype="multipart/form-data">
+                @csrf
+                @if ($course->material)
+                    @method('PUT')
+                @endif
+                <label for="material">PDF資料（5MB以内）</label>
+                <input id="material"
+                       name="material"
+                       type="file"
+                       accept="application/pdf,.pdf"
+                       required>
+                @error('material')<p class="error">{{ $message }}</p>@enderror
+                <button type="submit">
+                    {{ $course->material ? '資料を差し替え' : '資料を登録' }}
+                </button>
+            </form>
+        @endcan
     </section>
 
     <section class="card">

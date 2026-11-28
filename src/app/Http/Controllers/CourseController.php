@@ -80,6 +80,7 @@ class CourseController extends Controller
     {
         $course->load([
             'tags',
+            'material',
             'students' => function ($query) {
                 $query->select('users.id', 'users.name');
             },
