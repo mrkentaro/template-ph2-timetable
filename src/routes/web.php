@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseMaterialController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\GradeCsvController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\TimetableController;
 use App\Http\Controllers\TimetableEntryController;
@@ -57,6 +58,10 @@ Route::middleware(['auth', 'admin'])
             ->name('admin.courses.material.store');
         Route::put('/courses/{course}/material', [CourseMaterialController::class, 'update'])
             ->name('admin.courses.material.update');
+        Route::get('/courses/{course}/roster.csv', [GradeCsvController::class, 'download'])
+            ->name('admin.courses.roster.download');
+        Route::post('/courses/{course}/grades/import', [GradeCsvController::class, 'import'])
+            ->name('admin.courses.grades.import');
     });
 
 Route::post('/courses/{course}/announcements', [

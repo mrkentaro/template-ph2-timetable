@@ -74,6 +74,41 @@
         @endcan
     </section>
 
+    @can('decide-enrollments')
+        <section class="card">
+            <h2>履修者名簿・成績CSV</h2>
+            <p>承認済み履修者の名簿を、Excelで利用できるCSVでダウンロードできます。</p>
+            <a href="{{ route('admin.courses.roster.download', $course) }}">
+                名簿CSVをダウンロード
+            </a>
+
+            <form method="POST"
+                  action="{{ route('admin.courses.grades.import', $course) }}"
+                  enctype="multipart/form-data">
+                @csrf
+                <label for="grades_csv">成績入力済みCSV（UTF-8・2MB以内）</label>
+                <input id="grades_csv"
+                       name="grades_csv"
+                       type="file"
+                       accept="text/csv,.csv"
+                       required>
+                @error('grades_csv')<p class="error">{{ $message }}</p>@enderror
+                <button type="submit">成績を一括登録</button>
+            </form>
+
+            @if (session('csv_errors'))
+                <div class="error" role="alert">
+                    <p>CSVにエラーがあるため、成績は1件も登録されませんでした。</p>
+                    <ul>
+                        @foreach (session('csv_errors') as $csvError)
+                            <li>{{ $csvError }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+        </section>
+    @endcan
+
     <section class="card">
         <h2>授業のタグ</h2>
         @forelse ($course->tags as $tag)

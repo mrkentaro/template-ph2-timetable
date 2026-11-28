@@ -12,6 +12,7 @@ class TimetableEntry extends Model
         'course_id',
         'status',
         'decided_at',
+        'grade',
     ];
 
     protected function casts(): array
