@@ -18,5 +18,6 @@ RUN apk add --no-cache shadow \
  && apk del shadow
 
 ENV COMPOSER_HOME=/tmp/composer
+COPY uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 WORKDIR /var/www/html
 USER www-data
